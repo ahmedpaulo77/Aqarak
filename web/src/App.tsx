@@ -2,8 +2,12 @@ import { ReactNode } from 'react'
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { ThemeProvider } from './context/ThemeContext'
+import { ScrollToTop } from './components/Motion'
 import { AppLayout } from './components/AppLayout'
 import { Home } from './pages/public/Home'
+import { PropertiesShowcase } from './pages/public/PropertiesShowcase'
+import { Features } from './pages/public/Features'
+import { Pricing } from './pages/public/Pricing'
 import { About } from './pages/public/About'
 import { Contact } from './pages/public/Contact'
 import { Login } from './pages/public/Login'
@@ -29,14 +33,18 @@ export default function App() {
     <ThemeProvider>
       <AuthProvider>
         <HashRouter>
+          <ScrollToTop />
           <Routes>
-            {/* Public pages */}
+            {/* 6 Public Pages */}
             <Route path="/" element={<Home />} />
+            <Route path="/properties" element={<PropertiesShowcase />} />
+            <Route path="/features" element={<Features />} />
+            <Route path="/pricing" element={<Pricing />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/login" element={<Login />} />
 
-            {/* Protected dashboard */}
+            {/* Protected Dashboard */}
             <Route path="/app" element={<Protected><Dashboard /></Protected>} />
             <Route path="/app/properties" element={<Protected><Properties /></Protected>} />
             <Route path="/app/people" element={<Protected><People /></Protected>} />

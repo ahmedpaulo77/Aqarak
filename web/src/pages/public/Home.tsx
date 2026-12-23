@@ -1,271 +1,282 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
+  ArrowLeft,
   Building2,
-  FileText,
+  MapPin,
+  ShieldCheck,
+  TrendingUp,
+  CheckCircle2,
+  Quote,
   Wallet,
   Wrench,
-  BarChart3,
-  MessageCircle,
-  ShieldCheck,
-  CheckCircle2,
-  ChevronDown,
-  ArrowLeft,
+  FileText,
 } from 'lucide-react'
 import { PublicLayout } from '../../components/PublicLayout'
-
-const FEATURES = [
-  {
-    icon: Building2,
-    title: 'إدارة العمارات والوحدات',
-    body: 'سجّل كل عمارة ومجمع وكل وحدة (شقة، مكتب، محل، فيلا) مع متابعة فورية لحالة الإشغال.',
-  },
-  {
-    icon: FileText,
-    title: 'عقود وتوليد دفعات تلقائي',
-    body: 'بمجرد تسجيل عقد إيجار، يولّد السيرفر جدول الأقساط الشهرية تلقائياً ويحدّث حالة الوحدة إلى مؤجرة.',
-  },
-  {
-    icon: Wallet,
-    title: 'متابعة التحصيل والمتأخرات',
-    body: 'شاشة واحدة للدفعات المدفوعة، المستحقة، المتأخرة، وإيصالات التحويل التي بانتظار المراجعة مع طباعة إيصال PDF.',
-  },
-  {
-    icon: MessageCircle,
-    title: 'تذكير واتساب بضغطة واحدة',
-    body: 'أرسل رسالة تذكير جاهزة للمستأجر المتأخر باسمه والمبلغ والشهر مباشرة عبر واتساب دون كتابة يدوية.',
-  },
-  {
-    icon: Wrench,
-    title: 'طلبات الصيانة والمصروفات',
-    body: 'استقبل الأعطال من المستأجرين، تابع حالة الإصلاح والتكلفة، وحدد تحميلها على المالك أو المستأجر.',
-  },
-  {
-    icon: BarChart3,
-    title: 'كشف حساب المالك التلقائي',
-    body: 'احسب تلقائياً: الإيجار المحصّل − مصروفات الصيانة − عمولة المكتب = صافي المالك، جاهز للطباعة.',
-  },
-]
-
-const FAQS = [
-  {
-    q: 'هل يمكنني تجربة النظام قبل طلبه لعملي؟',
-    a: 'نعم بالتأكيد. اضغط على "جرّب النظام الآن" وستجد 3 أزرار دخول سريع لتجربة لوحة المدير وبوابة المالك وبوابة المستأجر ببيانات تجريبية.',
-  },
-  {
-    q: 'هل يدعم النظام أكثر من مالك وعمارة في نفس الحساب؟',
-    a: 'نعم، كل مالك له نسبة عمولة إدارة خاصة وعماراته ووحداته المعزولة، ولا يرى المالك عند الدخول سوى بيانات عقاراته فقط.',
-  },
-  {
-    q: 'هل يمكن تخصيص النظام باسم شركتي وشعاري؟',
-    a: 'بالتأكيد. يمكن ربط النظام بدومين خاص، شعار شركتك، عملة بلدك (جنيه / ريال / درهم)، وصلاحيات فريق العمل.',
-  },
-  {
-    q: 'هل يعمل النظام على الموبايل؟',
-    a: 'نعم، الواجهة متجاوبة بالكامل مع الهواتف والتابلت والكمبيوتر وتدعم الوضع الداكن والفاتح.',
-  },
-]
+import { Reveal, CountUp } from '../../components/Motion'
+import { assetUrl, DISTRICTS_MARQUEE, SHOWCASE_PROPERTIES, TESTIMONIALS } from '../../lib/publicData'
 
 export function Home() {
-  const [openFaq, setOpenFaq] = useState<number | null>(0)
+  const featured = SHOWCASE_PROPERTIES.slice(0, 3)
 
   return (
     <PublicLayout>
-      {/* Hero */}
-      <section className="hero">
-        <div className="container hero-grid">
+      {/* Cinematic Architectural Hero */}
+      <section className="cine-hero">
+        <img src={assetUrl('images/hero-tower.jpg')} alt="برج سكني حديث في التجمع الخامس وقت الغروب" className="hero-bg-img" />
+        <div className="hero-overlay" />
+        <div className="container cine-hero-grid">
           <div>
-            <div className="hero-pill">
-              <ShieldCheck size={16} />
-              <span>نظام SaaS متكامل لإدارة الأملاك والإيجارات</span>
-            </div>
-            <h1>
-              أدر عماراتك وعقودك وتحصيل <span>الإيجارات</span> من مكان واحد
-            </h1>
-            <p>
-              تخلّص من الدفاتر وجداول الإكسيل. «عقارك» ينظم المباني، الوحدات، العقود، الدفعات الشهرية،
-              طلبات الصيانة وكشوف حساب الملاك — مع بوابة مستقلة للمدير والمالك والمستأجر.
-            </p>
-            <div className="hero-cta">
-              <Link to="/login" className="btn btn-primary btn-lg">
-                <span>جرّب النظام الآن</span>
-                <ArrowLeft size={18} />
-              </Link>
-              <Link to="/contact" className="btn btn-outline btn-lg">
-                اطلب نسخة لشركتك
-              </Link>
-            </div>
-            <div className="hero-checks">
-              <span><CheckCircle2 size={16} color="var(--success)" /> 3 لوحات تحكم (مدير · مالك · مستأجر)</span>
-              <span><CheckCircle2 size={16} color="var(--success)" /> RTL عربي + وضع داكن</span>
-              <span><CheckCircle2 size={16} color="var(--success)" /> طباعة إيصالات وكشوف حساب</span>
-            </div>
+            <Reveal delay={60}>
+              <div className="eyebrow">
+                <ShieldCheck size={15} />
+                <span>إدارة أملاك بمستوى معماري</span>
+              </div>
+            </Reveal>
+            <Reveal delay={140}>
+              <h1>
+                أدر عماراتك، عقودك، و<span>تحصيل الإيجارات</span> بثقة ووضوح تام
+              </h1>
+            </Reveal>
+            <Reveal delay={220}>
+              <p className="lead">
+                «عقارك» يحوّل إدارة العقارات المؤجرة من دفاتر وجداول مبعثرة إلى منصة رقمية واحدة
+                تربط مدير المكتب، المالك، والمستأجر في تجربة راقية وسهلة.
+              </p>
+            </Reveal>
+            <Reveal delay={300}>
+              <div className="hero-cta-row">
+                <Link to="/login" className="btn btn-primary btn-lg">
+                  <span>جرّب النسخة التجريبية</span>
+                  <ArrowLeft size={18} />
+                </Link>
+                <Link to="/properties" className="btn btn-outline-light btn-lg">
+                  استعرض العقارات
+                </Link>
+              </div>
+            </Reveal>
+            <Reveal delay={380}>
+              <div className="hero-stat-strip">
+                <div>
+                  <strong><CountUp to={120} prefix="+" /></strong>
+                  <span>وحدة تحت الإدارة</span>
+                </div>
+                <div>
+                  <strong><CountUp to={96} suffix="%" /></strong>
+                  <span>نسبة انتظام التحصيل</span>
+                </div>
+                <div>
+                  <strong><CountUp to={3} /></strong>
+                  <span>بوابات بصلاحيات مستقلة</span>
+                </div>
+              </div>
+            </Reveal>
           </div>
 
-          <div className="preview-shell" aria-label="معاينة لوحة التحكم">
-            <div className="preview-topbar">
-              <div className="preview-dots"><i /><i /><i /></div>
-              <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-muted)' }}>لوحة مدير المكتب</span>
-            </div>
-            <div className="preview-kpis">
-              <div className="preview-kpi">
-                <small>المحصّل هذا الشهر</small>
-                <strong style={{ color: 'var(--success)' }}>126,500 ج.م</strong>
+          <Reveal delay={280} direction="left">
+            <div className="float-card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255,255,255,0.12)', paddingBottom: '0.75rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 700, fontSize: '0.9rem' }}>
+                  <Building2 size={18} color="#e89b72" />
+                  <span>ملخص محفظة أكتوبر</span>
+                </div>
+                <span className="badge badge-gold">مباشر</span>
               </div>
-              <div className="preview-kpi">
-                <small>متأخرات الإيجار</small>
-                <strong style={{ color: 'var(--danger)' }}>47,500 ج.م</strong>
+              <div className="float-kpi-grid">
+                <div className="float-kpi">
+                  <small>إجمالي المحصّل</small>
+                  <strong style={{ color: '#4ade80' }}>685,000 ج.م</strong>
+                </div>
+                <div className="float-kpi">
+                  <small>نسبة الإشغال</small>
+                  <strong>89%</strong>
+                </div>
+                <div className="float-kpi">
+                  <small>متأخرات للمتابعة</small>
+                  <strong style={{ color: '#fb7185' }}>31,500 ج.م</strong>
+                </div>
+                <div className="float-kpi">
+                  <small>صافي أرباح الملاك</small>
+                  <strong style={{ color: '#e89b72' }}>612,400 ج.م</strong>
+                </div>
               </div>
-              <div className="preview-kpi">
-                <small>نسبة الإشغال</small>
-                <strong>83%</strong>
-              </div>
-              <div className="preview-kpi">
-                <small>طلبات صيانة مفتوحة</small>
-                <strong style={{ color: 'var(--accent)' }}>3 طلبات</strong>
-              </div>
-            </div>
-            <div className="preview-list">
-              <div className="preview-row">
-                <div><strong>شقة A-101</strong> · برج الياسمين</div>
-                <span className="badge badge-warning">إيصال قيد المراجعة</span>
-              </div>
-              <div className="preview-row">
-                <div><strong>شقة A-201</strong> · تأخر شهرين</div>
-                <span className="badge badge-danger">متأخر</span>
-              </div>
-              <div className="preview-row">
-                <div><strong>محل S-01</strong> · شركة النور</div>
-                <span className="badge badge-success">مدفوع</span>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.82rem', color: 'rgba(248,245,239,0.72)' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                  <TrendingUp size={15} color="#4ade80" /> ارتفاع التحصيل بنسبة 14%
+                </span>
+                <Link to="/login" style={{ color: '#e89b72', fontWeight: 700 }}>افتح اللوحة ←</Link>
               </div>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* Features */}
-      <section className="section section-alt">
+      {/* Districts Marquee */}
+      <div className="marquee-band" aria-hidden="true">
+        <div className="marquee-track">
+          {[...DISTRICTS_MARQUEE, ...DISTRICTS_MARQUEE].map((d, i) => (
+            <span className="marquee-item" key={`${d}-${i}`}>
+              <i className="marquee-dot" />
+              <span>{d}</span>
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Featured Managed Properties */}
+      <section className="section">
         <div className="container">
-          <div className="section-head">
-            <h2>كل ما تحتاجه لإدارة العقارات باحترافية</h2>
-            <p>مصمم خصيصاً لملاك العمارات، المكاتب العقارية، وشركات إدارة الأملاك في مصر والخليج.</p>
-          </div>
+          <Reveal>
+            <div className="section-head">
+              <span className="section-kicker">نماذج من المحفظة العقارية</span>
+              <h2>عقارات مدارة بأرقام واضحة وصافية</h2>
+              <p>استعرض أمثلة للعمارات السكنية، الإدارية والتجارية وكيف يتابع «عقارك» إشغالها وعائدها الشهري.</p>
+            </div>
+          </Reveal>
+
           <div className="grid-3">
-            {FEATURES.map((f) => {
-              const Icon = f.icon
+            {featured.map((prop, i) => (
+              <Reveal key={prop.id} delay={i * 90}>
+                <article className="prop-card">
+                  <div className="prop-card-img">
+                    <img src={assetUrl(prop.image)} alt={prop.name} />
+                    <span className={`badge prop-card-badge ${prop.status === 'مؤجر بالكامل' ? 'badge-success' : 'badge-warning'}`}>
+                      {prop.status}
+                    </span>
+                  </div>
+                  <div className="prop-card-body">
+                    <div style={{ fontSize: '0.8rem', color: 'var(--primary)', fontWeight: 700 }}>{prop.type}</div>
+                    <h3 style={{ margin: 0 }}>{prop.name}</h3>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+                      <MapPin size={14} />
+                      <span>{prop.city} — {prop.district}</span>
+                    </div>
+                    <div className="prop-meta">
+                      <span><strong>{prop.unitsCount}</strong> وحدة · إشغال <strong>{prop.occupancy}%</strong></span>
+                      <strong style={{ color: 'var(--primary)' }}>{prop.rentRange.split('–')[0].trim()}+</strong>
+                    </div>
+                  </div>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+
+          <Reveal delay={200}>
+            <div style={{ textAlign: 'center', marginTop: '2.25rem' }}>
+              <Link to="/properties" className="btn btn-dark btn-lg">
+                <span>عرض جميع العقارات</span>
+                <ArrowLeft size={17} />
+              </Link>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Editorial Split Showcase */}
+      <section className="section section-alt">
+        <div className="container split-row">
+          <Reveal direction="right">
+            <div className="split-img">
+              <img src={assetUrl('images/interior-living.jpg')} alt="تصميم داخلي فاخر لشقة حديثة" />
+            </div>
+          </Reveal>
+          <Reveal direction="left" delay={120}>
+            <span className="section-kicker">أتمتة العمليات اليومية</span>
+            <h2 style={{ fontSize: 'clamp(1.6rem, 2.7vw, 2.25rem)', fontWeight: 900, marginBottom: '0.85rem', lineHeight: 1.3 }}>
+              من توقيع العقد وحتى كشف حساب المالك — بدون ورقة واحدة
+            </h2>
+            <p style={{ color: 'var(--text-muted)', marginBottom: '1.35rem' }}>
+              صُمم «عقارك» ليكون العمود الفقري لأي مكتب عقاري أو مالك عمارات يبحث عن الدقة والشفافية وسرعة التحصيل.
+            </p>
+            <ul className="check-list" style={{ marginTop: 0 }}>
+              <li><CheckCircle2 size={18} color="var(--primary)" /> توليد جدول الأقساط الشهرية تلقائياً فور حفظ العقد</li>
+              <li><CheckCircle2 size={18} color="var(--primary)" /> رسائل واتساب جاهزة لتذكير المتأخرين بضغطة واحدة</li>
+              <li><CheckCircle2 size={18} color="var(--primary)" /> خصم تكلفة الصيانة وعمولة المكتب تلقائياً من صافي المالك</li>
+            </ul>
+            <Link to="/features" className="btn btn-primary">
+              <span>اكتشف كل المميزات</span>
+              <ArrowLeft size={16} />
+            </Link>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 3 Pillars */}
+      <section className="section">
+        <div className="container">
+          <Reveal>
+            <div className="section-head">
+              <span className="section-kicker">3 بوابات متكاملة</span>
+              <h2>تجربة مخصصة لكل طرف في العملية العقارية</h2>
+            </div>
+          </Reveal>
+          <div className="grid-3">
+            {[
+              { icon: FileText, title: 'بوابة مدير المكتب', desc: 'تحكم كامل في العمارات، الوحدات، العقود، مراجعة إيصالات الدفع، الصيانة والتقارير المالية.' },
+              { icon: Wallet, title: 'بوابة مالك العقار', desc: 'متابعة شفافة لعماراته فقط: الإيجار المحصّل، المتأخرات، المصروفات وكشف الحساب الشهري.' },
+              { icon: Wrench, title: 'بوابة المستأجر', desc: 'الاطلاع على العقد والدفعات، رفع إشعار تحويل الإيجار، وفتح طلبات صيانة ومتابعة حالتها.' },
+            ].map((item, idx) => {
+              const Icon = item.icon
               return (
-                <div className="card" key={f.title}>
-                  <div className="feature-icon"><Icon size={22} /></div>
-                  <h3>{f.title}</h3>
-                  <p className="muted">{f.body}</p>
-                </div>
+                <Reveal key={item.title} delay={idx * 90}>
+                  <div className="card card-hover" style={{ height: '100%' }}>
+                    <div className="feature-icon"><Icon size={22} /></div>
+                    <h3>{item.title}</h3>
+                    <p className="muted">{item.desc}</p>
+                  </div>
+                </Reveal>
               )
             })}
           </div>
         </div>
       </section>
 
-      {/* How it works */}
-      <section className="section">
-        <div className="container">
-          <div className="section-head">
-            <h2>كيف يعمل النظام في 3 خطوات؟</h2>
-            <p>مسار عمل واضح وبسيط لا يحتاج إلى تدريب طويل لفريقك.</p>
-          </div>
-          <div className="grid-3">
-            <div className="card">
-              <span className="badge badge-info" style={{ marginBottom: '0.75rem' }}>خطوة 1</span>
-              <h3>أضف العمارات والوحدات</h3>
-              <p className="muted">سجّل المالك، نسبة العمولة، العقار، وكل الوحدات التابعة له مع الإيجار الافتراضي.</p>
-            </div>
-            <div className="card">
-              <span className="badge badge-warning" style={{ marginBottom: '0.75rem' }}>خطوة 2</span>
-              <h3>أنشئ عقد الإيجار</h3>
-              <p className="muted">اختر الوحدة والمستأجر وتاريخ العقد، وسيتم توليد جدول الأقساط الشهرية تلقائياً.</p>
-            </div>
-            <div className="card">
-              <span className="badge badge-success" style={{ marginBottom: '0.75rem' }}>خطوة 3</span>
-              <h3>تابع التحصيل وكشف الحساب</h3>
-              <p className="muted">سجّل الدفعات، أرسل تذكير واتساب للمتأخرين، واطبع كشف صافي المالك بضغطة واحدة.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Pricing */}
+      {/* Testimonials */}
       <section className="section section-alt">
         <div className="container">
-          <div className="section-head">
-            <h2>باقات مرنة تناسب حجم عملك</h2>
-            <p>نموذج تسعير تجريبي يوضح كيف يمكن تشغيل النظام كمنتج SaaS أو ترخيص خاص.</p>
-          </div>
+          <Reveal>
+            <div className="section-head">
+              <span className="section-kicker">آراء العملاء</span>
+              <h2>ثقة ملاك العقارات ومديري الأملاك</h2>
+            </div>
+          </Reveal>
           <div className="grid-3">
-            <div className="card pricing-card">
-              <h3>مالك فردي</h3>
-              <div className="price">450 <small>ج.م / شهرياً</small></div>
-              <ul className="check-list">
-                <li><CheckCircle2 size={16} color="var(--success)" /> حتى 15 وحدة عقارية</li>
-                <li><CheckCircle2 size={16} color="var(--success)" /> توليد عقود ودفعات تلقائي</li>
-                <li><CheckCircle2 size={16} color="var(--success)" /> تذكير واتساب وطباعة إيصالات</li>
-              </ul>
-              <Link to="/contact" className="btn btn-outline" style={{ width: '100%' }}>اطلب الباقة</Link>
-            </div>
-            <div className="card pricing-card featured">
-              <span className="badge badge-success" style={{ marginBottom: '0.5rem' }}>الأكثر طلباً</span>
-              <h3>مكتب عقاري</h3>
-              <div className="price">950 <small>ج.م / شهرياً</small></div>
-              <ul className="check-list">
-                <li><CheckCircle2 size={16} color="var(--success)" /> حتى 100 وحدة وملاك غير محدودين</li>
-                <li><CheckCircle2 size={16} color="var(--success)" /> بوابة خاصة للمالك والمستأجر</li>
-                <li><CheckCircle2 size={16} color="var(--success)" /> كشوف حساب تلقائية وصيانة</li>
-              </ul>
-              <Link to="/login" className="btn btn-primary" style={{ width: '100%' }}>جرّب الآن</Link>
-            </div>
-            <div className="card pricing-card">
-              <h3>شركات إدارة الأملاك</h3>
-              <div className="price">مخصص <small>حسب الطلب</small></div>
-              <ul className="check-list">
-                <li><CheckCircle2 size={16} color="var(--success)" /> وحدات وفروع غير محدودة</li>
-                <li><CheckCircle2 size={16} color="var(--success)" /> دومين وشعار خاص بالشركة</li>
-                <li><CheckCircle2 size={16} color="var(--success)" /> ربط بوابات دفع ونسخ احتياطي</li>
-              </ul>
-              <Link to="/contact" className="btn btn-outline" style={{ width: '100%' }}>تواصل معنا</Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="section">
-        <div className="container">
-          <div className="section-head">
-            <h2>الأسئلة الشائعة</h2>
-          </div>
-          <div className="faq-list">
-            {FAQS.map((item, idx) => (
-              <div className="faq-item" key={item.q}>
-                <button className="faq-q" onClick={() => setOpenFaq(openFaq === idx ? null : idx)}>
-                  <span>{item.q}</span>
-                  <ChevronDown size={18} style={{ transform: openFaq === idx ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
-                </button>
-                {openFaq === idx && <div className="faq-a">{item.a}</div>}
-              </div>
+            {TESTIMONIALS.map((t, i) => (
+              <Reveal key={t.name} delay={i * 90}>
+                <div className="card card-hover" style={{ height: '100%', display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+                  <Quote size={26} color="var(--gold)" />
+                  <p style={{ color: 'var(--text)', fontSize: '0.95rem', flex: 1 }}>«{t.quote}»</p>
+                  <div style={{ borderTop: '1px solid var(--border)', paddingTop: '0.8rem' }}>
+                    <strong style={{ display: 'block' }}>{t.name}</strong>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{t.role}</span>
+                  </div>
+                </div>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Bottom CTA */}
-      <section className="section section-alt">
-        <div className="container" style={{ textAlign: 'center', maxWidth: 680 }}>
-          <h2 style={{ fontSize: '2rem', fontWeight: 900, marginBottom: '0.75rem' }}>جاهز تشوف النظام بنفسك؟</h2>
-          <p style={{ color: 'var(--text-muted)', marginBottom: '1.5rem' }}>
-            ادخل الآن وجرّب إنشاء عقد جديد، تسجيل دفعة، وطباعة كشف حساب المالك في أقل من دقيقة.
-          </p>
-          <Link to="/login" className="btn btn-primary btn-lg">
-            <span>افتح النسخة التجريبية</span>
-            <ArrowLeft size={18} />
-          </Link>
+      {/* Dark Closing CTA */}
+      <section className="section section-dark">
+        <div className="container" style={{ textAlign: 'center', maxWidth: 720 }}>
+          <Reveal>
+            <span className="eyebrow" style={{ marginBottom: '1rem' }}>جاهز للتجربة؟</span>
+            <h2 style={{ fontSize: 'clamp(1.85rem, 3.2vw, 2.7rem)', fontWeight: 900, marginBottom: '0.9rem' }}>
+              ابدأ الآن وجرّب الـ 3 لوحات ببيانات واقعية
+            </h2>
+            <p style={{ color: 'rgba(248,245,239,0.75)', marginBottom: '1.75rem' }}>
+              سواء كنت مالك عمارة أو تدير محفظة عقارية لشركتك، يمكنك تجربة النظام بالكامل في أقل من دقيقة.
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <Link to="/login" className="btn btn-primary btn-lg">
+                <span>دخول للنسخة التجريبية</span>
+                <ArrowLeft size={18} />
+              </Link>
+              <Link to="/contact" className="btn btn-outline-light btn-lg">
+                احجز عرضاً مباشراً
+              </Link>
+            </div>
+          </Reveal>
         </div>
       </section>
     </PublicLayout>
