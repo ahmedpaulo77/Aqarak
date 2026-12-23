@@ -1,0 +1,140 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("ADMIN") // ADMIN | OWNER | TENANT
+  ownerId      String?  @unique
+  tenantId     String?  @unique
+  owner        Owner?   @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  tenant       Tenant?  @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+}
+
+model Owner {
+  id             String     @id @default(cuid())
+  name           String
+  phone          String
+  email          String?
+  nationalId     String?
+  commissionRate Float      @default(10)
+  notes          String?
+  properties     Property[]
+  user           User?
+  createdAt      DateTime   @default(now())
+}
+
+model Tenant {
+  id                  String               @id @default(cuid())
+  name                String
+  phone               String
+  email               String?
+  nationalId          String?
+  notes               String?
+  contracts           Contract[]
+  maintenanceRequests MaintenanceRequest[]
+  user                User?
+  createdAt           DateTime             @default(now())
+}
+
+model Property {
+  id          String   @id @default(cuid())
+  ownerId     String
+  owner       Owner    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name        String
+  city        String
+  district    String
+  address     String
+  floorsCount Int      @default(4)
+  notes       String?
+  units       Unit[]
+  createdAt   DateTime @default(now())
+}
+
+model Unit {
+  id                  String               @id @default(cuid())
+  propertyId          String
+  property            Property             @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  unitNumber          String
+  floor               Int                  @default(1)
+  type                String               @default("APARTMENT")
+  area                Float                @default(120)
+  rooms               Int                  @default(3)
+  defaultRent         Float
+  status              String               @default("AVAILABLE")
+  notes               String?
+  contracts           Contract[]
+  maintenanceRequests MaintenanceRequest[]
+  createdAt           DateTime             @default(now())
+}
+
+model Contract {
+  id             String    @id @default(cuid())
+  contractNumber String    @unique
+  unitId         String
+  unit           Unit      @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  tenantId       String
+  tenant         Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  startDate      DateTime
+  endDate        DateTime
+  monthlyRent    Float
+  deposit        Float     @default(0)
+  dueDay         Int       @default(1)
+  annualIncrease Float     @default(0)
+  status         String    @default("ACTIVE")
+  notes          String?
+  payments       Payment[]
+  createdAt      DateTime  @default(now())
+}
+
+model Payment {
+  id            String    @id @default(cuid())
+  contractId    String
+  contract      Contract  @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  receiptNumber String?   @unique
+  periodLabel   String
+  dueDate       DateTime
+  amount        Float
+  status        String    @default("PENDING")
+  paidAt        DateTime?
+  method        String?
+  reference     String?
+  notes         String?
+  createdAt     DateTime  @default(now())
+}
+
+model MaintenanceRequest {
+  id          String    @id @default(cuid())
+  unitId      String
+  unit        Unit      @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  tenantId    String?
+  tenant      Tenant?   @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  title       String
+  description String?
+  category    String    @default("OTHER")
+  priority    String    @default("MEDIUM")
+  status      String    @default("OPEN")
+  cost        Float     @default(0)
+  chargedTo   String    @default("OWNER")
+  resolvedAt  DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  actorName String
+  action    String
+  entity    String
+  details   String
+  createdAt DateTime @default(now())
+}

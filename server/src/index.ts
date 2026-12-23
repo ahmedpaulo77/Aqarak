@@ -10,6 +10,7 @@ import contractsRoutes from './routes/contracts'
 import paymentsRoutes from './routes/payments'
 import maintenanceRoutes from './routes/maintenance'
 import reportsRoutes from './routes/reports'
+import { seedIfEmpty } from './lib/seedIfEmpty'
 
 const app = express()
 const PORT = Number(process.env.PORT || 4000)
@@ -42,6 +43,11 @@ app.use((err: Error, _req: express.Request, res: express.Response, _next: expres
   res.status(500).json({ error: 'حدث خطأ داخلي في الخادم' })
 })
 
-app.listen(PORT, () => {
+app.listen(PORT, async () => {
   console.log(`🚀 Aqarak API running on http://localhost:${PORT}`)
+  try {
+    await seedIfEmpty()
+  } catch (err) {
+    console.error('Auto-seed skipped/failed:', err)
+  }
 })
