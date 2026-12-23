@@ -1,0 +1,15 @@
+{
+  "name": "aqarak",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Aqarak — Full-Stack Property & Rental Management System (RTL Arabic)",
+  "scripts": {
+    "setup:server": "npm --prefix server install && npm --prefix server run db:push && npm --prefix server run db:seed",
+    "setup:web": "npm --prefix web install",
+    "dev:server": "npm --prefix server run dev",
+    "dev:web": "npm --prefix web run dev",
+    "build:server": "npm --prefix server run build",
+    "build:web": "npm --prefix web run build",
+    "build": "npm run build:server && npm run build:web"
+  }
+}

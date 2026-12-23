@@ -1,0 +1,54 @@
+import { ReactNode } from 'react'
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { AuthProvider, useAuth } from './context/AuthContext'
+import { ThemeProvider } from './context/ThemeContext'
+import { AppLayout } from './components/AppLayout'
+import { Home } from './pages/public/Home'
+import { About } from './pages/public/About'
+import { Contact } from './pages/public/Contact'
+import { Login } from './pages/public/Login'
+import { Dashboard } from './pages/app/Dashboard'
+import { Properties } from './pages/app/Properties'
+import { People } from './pages/app/People'
+import { Contracts } from './pages/app/Contracts'
+import { Payments } from './pages/app/Payments'
+import { Maintenance } from './pages/app/Maintenance'
+import { Reports } from './pages/app/Reports'
+
+function Protected({ children }: { children: ReactNode }) {
+  const { user, loading } = useAuth()
+  if (loading) {
+    return <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center' }}>جاري التحقق من الجلسة...</div>
+  }
+  if (!user) return <Navigate to="/login" replace />
+  return <AppLayout>{children}</AppLayout>
+}
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <AuthProvider>
+        <HashRouter>
+          <Routes>
+            {/* Public pages */}
+            <Route path="/" element={<Home />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/login" element={<Login />} />
+
+            {/* Protected dashboard */}
+            <Route path="/app" element={<Protected><Dashboard /></Protected>} />
+            <Route path="/app/properties" element={<Protected><Properties /></Protected>} />
+            <Route path="/app/people" element={<Protected><People /></Protected>} />
+            <Route path="/app/contracts" element={<Protected><Contracts /></Protected>} />
+            <Route path="/app/payments" element={<Protected><Payments /></Protected>} />
+            <Route path="/app/maintenance" element={<Protected><Maintenance /></Protected>} />
+            <Route path="/app/reports" element={<Protected><Reports /></Protected>} />
+
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </HashRouter>
+      </AuthProvider>
+    </ThemeProvider>
+  )
+}
