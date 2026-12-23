@@ -891,3 +891,35 @@ table.data tr:hover td { background: color-mix(in srgb, var(--surface-2) 55%, tr
   body { background: #fff; color: #000; }
   .card, .modal { box-shadow: none; border: 1px solid #ddd; }
 }
+
+/* ================= LTR (ENGLISH) ADJUSTMENTS ================= */
+html[dir='ltr'], html[dir='ltr'] body {
+  direction: ltr;
+}
+html[dir='ltr'] .hero-overlay {
+  background: linear-gradient(
+    270deg,
+    rgba(10, 15, 26, 0.35) 0%,
+    rgba(10, 15, 26, 0.78) 52%,
+    rgba(10, 15, 26, 0.92) 100%
+  );
+}
+html[dir='ltr'] .prop-card-badge {
+  right: auto;
+  left: 0.9rem;
+}
+html[dir='ltr'] table.data th,
+html[dir='ltr'] table.data td,
+html[dir='ltr'] .faq-q {
+  text-align: left;
+}
+@media (max-width: 980px) {
+  html[dir='ltr'] .sidebar {
+    right: auto;
+    left: -280px;
+    transition: left 0.25s ease;
+  }
+  html[dir='ltr'] .sidebar.open {
+    left: 0;
+  }
+}
