@@ -15,7 +15,7 @@ import {
 import { PublicLayout } from '../../components/PublicLayout'
 import { Reveal, CountUp } from '../../components/Motion'
 import { useLang } from '../../context/LangContext'
-import { assetUrl, DISTRICTS_MARQUEE, SHOWCASE_PROPERTIES, TESTIMONIALS } from '../../lib/publicData'
+import { assetUrl, DISTRICTS_MARQUEE, DISTRICTS_MARQUEE_EN, SHOWCASE_PROPERTIES, TESTIMONIALS } from '../../lib/publicData'
 
 export function Home() {
   const { tr, isEn } = useLang()
@@ -123,7 +123,7 @@ export function Home() {
       {/* Districts Marquee */}
       <div className="marquee-band" aria-hidden="true">
         <div className="marquee-track">
-          {[...DISTRICTS_MARQUEE, ...DISTRICTS_MARQUEE].map((d, i) => (
+          {[...(isEn ? DISTRICTS_MARQUEE_EN : DISTRICTS_MARQUEE), ...(isEn ? DISTRICTS_MARQUEE_EN : DISTRICTS_MARQUEE)].map((d, i) => (
             <span className="marquee-item" key={`${d}-${i}`}>
               <i className="marquee-dot" />
               <span>{d}</span>
@@ -151,21 +151,21 @@ export function Home() {
               <Reveal key={prop.id} delay={i * 90}>
                 <article className="prop-card">
                   <div className="prop-card-img">
-                    <img src={assetUrl(prop.image)} alt={prop.name} />
+                    <img src={assetUrl(prop.image)} alt={isEn ? prop.nameEn : prop.name} />
                     <span className={`badge prop-card-badge ${prop.status === 'مؤجر بالكامل' ? 'badge-success' : 'badge-warning'}`}>
-                      {prop.status}
+                      {isEn ? prop.statusEn : prop.status}
                     </span>
                   </div>
                   <div className="prop-card-body">
-                    <div style={{ fontSize: '0.8rem', color: 'var(--primary)', fontWeight: 700 }}>{prop.type}</div>
-                    <h3 style={{ margin: 0 }}>{prop.name}</h3>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--primary)', fontWeight: 700 }}>{isEn ? prop.typeEn : prop.type}</div>
+                    <h3 style={{ margin: 0 }}>{isEn ? prop.nameEn : prop.name}</h3>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
                       <MapPin size={14} />
-                      <span>{prop.city} — {prop.district}</span>
+                      <span>{isEn ? `${prop.cityEn} — ${prop.districtEn}` : `${prop.city} — ${prop.district}`}</span>
                     </div>
                     <div className="prop-meta">
                       <span><strong>{prop.unitsCount}</strong> {tr('وحدة', 'units')} · {tr('إشغال', 'Occ.')} <strong>{prop.occupancy}%</strong></span>
-                      <strong style={{ color: 'var(--primary)' }}>{prop.rentRange.split('–')[0].trim()}+</strong>
+                      <strong style={{ color: 'var(--primary)' }}>{(isEn ? prop.rentRangeEn : prop.rentRange).split('–')[0].trim()}+</strong>
                     </div>
                   </div>
                 </article>
@@ -275,10 +275,10 @@ export function Home() {
               <Reveal key={t.name} delay={i * 90}>
                 <div className="card card-hover" style={{ height: '100%', display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
                   <Quote size={26} color="var(--gold)" />
-                  <p style={{ color: 'var(--text)', fontSize: '0.95rem', flex: 1 }}>«{t.quote}»</p>
+                  <p style={{ color: 'var(--text)', fontSize: '0.95rem', flex: 1 }}>«{isEn ? t.quoteEn : t.quote}»</p>
                   <div style={{ borderTop: '1px solid var(--border)', paddingTop: '0.8rem' }}>
-                    <strong style={{ display: 'block' }}>{t.name}</strong>
-                    <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{t.role}</span>
+                    <strong style={{ display: 'block' }}>{isEn ? t.nameEn : t.name}</strong>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{isEn ? t.roleEn : t.role}</span>
                   </div>
                 </div>
               </Reveal>

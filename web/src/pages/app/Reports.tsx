@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Printer } from 'lucide-react'
 import { api } from '../../lib/api'
+import { useLang } from '../../context/LangContext'
 import { formatMoney, PAYMENT_STATUS_META } from '../../lib/format'
+
+const PAY_STATUS_EN: Record<string, string> = {
+  PAID: 'Paid', PENDING: 'Due', OVERDUE: 'Overdue', UNDER_REVIEW: 'Pending Review',
+}
 
 interface Statement {
   ownerId: string
@@ -28,30 +33,33 @@ interface Statement {
 }
 
 export function Reports() {
+  const { tr, isEn } = useLang()
   const [statements, setStatements] = useState<Statement[]>([])
   const [range, setRange] = useState<'ALL' | 'MONTH'>('ALL')
   const [error, setError] = useState('')
+
+  const money = (v: number) => (isEn ? `${Math.round(v || 0).toLocaleString('en-US')} EGP` : formatMoney(v))
 
   useEffect(() => {
     const query = range === 'ALL' ? '?month=ALL' : ''
     api<Statement[]>(`/reports/owner-statements${query}`)
       .then(setStatements)
-      .catch((err) => setError(err instanceof Error ? err.message : 'تعذر تحميل التقارير'))
+      .catch((err) => setError(err instanceof Error ? err.message : tr('تعذر تحميل التقارير', 'Failed to load statements')))
   }, [range])
 
   return (
     <>
       <div className="page-head no-print">
         <div>
-          <h1>كشوف حساب الملاك</h1>
-          <p>حساب تلقائي: إجمالي المحصّل − عمولة المكتب − مصروفات الصيانة = صافي مستحق المالك.</p>
+          <h1>{tr('كشوف حساب الملاك', 'Owner Statements')}</h1>
+          <p>{tr('حساب تلقائي: إجمالي المحصّل − عمولة المكتب − مصروفات الصيانة = صافي مستحق المالك.', 'Auto-calculated: Collected − Office Commission − Owner Maintenance = Net Payout.')}</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-          <button className={`tab ${range === 'ALL' ? 'active' : ''}`} onClick={() => setRange('ALL')}>إجمالي الفترة</button>
-          <button className={`tab ${range === 'MONTH' ? 'active' : ''}`} onClick={() => setRange('MONTH')}>الشهر الحالي</button>
+          <button className={`tab ${range === 'ALL' ? 'active' : ''}`} onClick={() => setRange('ALL')}>{tr('إجمالي الفترة', 'All Time')}</button>
+          <button className={`tab ${range === 'MONTH' ? 'active' : ''}`} onClick={() => setRange('MONTH')}>{tr('الشهر الحالي', 'This Month')}</button>
           <button className="btn btn-primary btn-sm" onClick={() => window.print()}>
             <Printer size={16} />
-            <span>طباعة / PDF</span>
+            <span>{tr('طباعة / PDF', 'Print / PDF')}</span>
           </button>
         </div>
       </div>
@@ -65,31 +73,31 @@ export function Reports() {
               <div>
                 <h2 style={{ margin: 0, fontWeight: 900 }}>{st.ownerName}</h2>
                 <div style={{ fontSize: '0.86rem', color: 'var(--text-muted)' }}>
-                  {st.propertyCount} عمارات · {st.rentedCount}/{st.unitCount} وحدات مؤجرة · عمولة المكتب {st.commissionRate}%
+                  {st.propertyCount} {tr('عمارات', 'buildings')} · {st.rentedCount}/{st.unitCount} {tr('وحدات مؤجرة', 'rented')} · {tr('عمولة المكتب', 'Commission')} {st.commissionRate}%
                 </div>
               </div>
-              <div style={{ textAlign: 'left' }}>
-                <small style={{ color: 'var(--text-muted)', display: 'block' }}>صافي مستحق المالك</small>
-                <strong style={{ fontSize: '1.5rem', color: 'var(--primary)' }}>{formatMoney(st.netPayout)}</strong>
+              <div style={{ textAlign: isEn ? 'right' : 'left' }}>
+                <small style={{ color: 'var(--text-muted)', display: 'block' }}>{tr('صافي مستحق المالك', 'Net Owner Payout')}</small>
+                <strong style={{ fontSize: '1.5rem', color: 'var(--primary)' }}>{money(st.netPayout)}</strong>
               </div>
             </div>
 
             <div className="grid-4" style={{ marginBottom: '1rem' }}>
               <div className="preview-kpi">
-                <small>إجمالي المحصّل</small>
-                <strong style={{ color: 'var(--success)' }}>{formatMoney(st.totalCollected)}</strong>
+                <small>{tr('إجمالي المحصّل', 'Collected')}</small>
+                <strong style={{ color: 'var(--success)' }}>{money(st.totalCollected)}</strong>
               </div>
               <div className="preview-kpi">
-                <small>عمولة المكتب ({st.commissionRate}%)</small>
-                <strong style={{ color: 'var(--info)' }}>- {formatMoney(st.commissionAmount)}</strong>
+                <small>{tr(`عمولة المكتب (${st.commissionRate}%)`, `Commission (${st.commissionRate}%)`)}</small>
+                <strong style={{ color: 'var(--info)' }}>- {money(st.commissionAmount)}</strong>
               </div>
               <div className="preview-kpi">
-                <small>صيانة محمّلة على المالك</small>
-                <strong style={{ color: 'var(--accent)' }}>- {formatMoney(st.maintenanceCost)}</strong>
+                <small>{tr('صيانة محمّلة على المالك', 'Owner Maintenance')}</small>
+                <strong style={{ color: 'var(--primary)' }}>- {money(st.maintenanceCost)}</strong>
               </div>
               <div className="preview-kpi">
-                <small>متأخرات غير محصّلة</small>
-                <strong style={{ color: 'var(--danger)' }}>{formatMoney(st.totalOverdue)}</strong>
+                <small>{tr('متأخرات غير محصّلة', 'Overdue Unpaid')}</small>
+                <strong style={{ color: 'var(--danger)' }}>{money(st.totalOverdue)}</strong>
               </div>
             </div>
 
@@ -97,12 +105,12 @@ export function Reports() {
               <table className="data">
                 <thead>
                   <tr>
-                    <th>العقار</th>
-                    <th>الوحدة</th>
-                    <th>المستأجر</th>
-                    <th>الشهر</th>
-                    <th>المبلغ</th>
-                    <th>الحالة</th>
+                    <th>{tr('العقار', 'Property')}</th>
+                    <th>{tr('الوحدة', 'Unit')}</th>
+                    <th>{tr('المستأجر', 'Tenant')}</th>
+                    <th>{tr('الشهر', 'Period')}</th>
+                    <th>{tr('المبلغ', 'Amount')}</th>
+                    <th>{tr('الحالة', 'Status')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -114,8 +122,8 @@ export function Reports() {
                         <td>{line.unitNumber}</td>
                         <td>{line.tenantName}</td>
                         <td>{line.periodLabel}</td>
-                        <td><strong>{formatMoney(line.amount)}</strong></td>
-                        <td><span className={`badge ${meta.badge}`}>{meta.label}</span></td>
+                        <td><strong>{money(line.amount)}</strong></td>
+                        <td><span className={`badge ${meta.badge}`}>{isEn ? PAY_STATUS_EN[line.status] || meta.label : meta.label}</span></td>
                       </tr>
                     )
                   })}

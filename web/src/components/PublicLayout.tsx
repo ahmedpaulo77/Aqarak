@@ -1,4 +1,4 @@
-import { ReactNode, useState } from 'react'
+import { ReactNode, useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { Building2, Moon, Sun, LogIn, Menu, X, Languages } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
@@ -10,6 +10,14 @@ export function PublicLayout({ children }: { children: ReactNode }) {
   const { user } = useAuth()
   const { lang, toggleLang, tr } = useLang()
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 36)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   const navLinks = [
     { to: '/', label: tr('الرئيسية', 'Home'), end: true },
@@ -22,7 +30,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <header className="pub-nav">
+      <header className={`pub-nav ${scrolled ? 'is-scrolled' : ''}`}>
         <div className="container pub-nav-inner">
           <Link to="/" className="brand">
             <span className="brand-mark">

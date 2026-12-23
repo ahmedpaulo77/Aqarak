@@ -21,7 +21,10 @@ import {
 } from 'recharts'
 import { api } from '../../lib/api'
 import { useAuth } from '../../context/AuthContext'
+import { useLang } from '../../context/LangContext'
 import { buildWhatsAppLink, formatDate, formatMoney, MAINT_STATUS_META } from '../../lib/format'
+
+const MAINT_EN: Record<string, string> = { OPEN: 'Open', IN_PROGRESS: 'In Progress', RESOLVED: 'Resolved' }
 
 interface DashboardData {
   stats: {
@@ -62,38 +65,40 @@ interface DashboardData {
 
 export function Dashboard() {
   const { user } = useAuth()
+  const { tr, isEn } = useLang()
   const [data, setData] = useState<DashboardData | null>(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
     api<DashboardData>('/dashboard/summary')
       .then(setData)
-      .catch((err) => setError(err instanceof Error ? err.message : 'تعذر تحميل البيانات'))
+      .catch((err) => setError(err instanceof Error ? err.message : tr('تعذر تحميل البيانات', 'Failed to load dashboard')))
   }, [])
 
   if (error) return <div className="alert alert-error">{error}</div>
-  if (!data) return <div className="card empty-state">جاري تحميل لوحة التحكم...</div>
+  if (!data) return <div className="card empty-state">{tr('جاري تحميل لوحة التحكم...', 'Loading dashboard...')}</div>
 
   const { stats } = data
+  const money = (v: number) => isEn ? `${Math.round(v || 0).toLocaleString('en-US')} EGP` : formatMoney(v)
 
   return (
     <>
       <div className="page-head">
         <div>
-          <h1>لوحة التحكم</h1>
+          <h1>{tr('لوحة التحكم', 'Dashboard')}</h1>
           <p>
             {user?.role === 'ADMIN'
-              ? 'نظرة شاملة على العقارات، الإشغال، التحصيل، المتأخرات وطلبات الصيانة.'
+              ? tr('نظرة شاملة على العقارات، الإشغال، التحصيل، المتأخرات وطلبات الصيانة.', 'Full overview of properties, occupancy, collections, overdue rent, and maintenance.')
               : user?.role === 'OWNER'
-                ? 'ملخص عماراتك ووحداتك المؤجرة وصافي التحصيل.'
-                : 'ملخص عقد الإيجار والدفعات وطلبات الصيانة الخاصة بك.'}
+                ? tr('ملخص عماراتك ووحداتك المؤجرة وصافي التحصيل.', 'Summary of your buildings, occupied units, and net collections.')
+                : tr('ملخص عقد الإيجار والدفعات وطلبات الصيانة الخاصة بك.', 'Summary of your active lease, payments, and maintenance requests.')}
           </p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
           {user?.role === 'ADMIN' && (
-            <Link to="/app/contracts" className="btn btn-primary btn-sm">+ إنشاء عقد جديد</Link>
+            <Link to="/app/contracts" className="btn btn-primary btn-sm">{tr('+ إنشاء عقد جديد', '+ New Lease')}</Link>
           )}
-          <Link to="/app/payments" className="btn btn-outline btn-sm">متابعة الدفعات</Link>
+          <Link to="/app/payments" className="btn btn-outline btn-sm">{tr('متابعة الدفعات', 'View Payments')}</Link>
         </div>
       </div>
 
@@ -101,9 +106,9 @@ export function Dashboard() {
       <div className="grid-4">
         <div className="card kpi-card">
           <div>
-            <small>المحصّل هذا الشهر</small>
-            <strong style={{ color: 'var(--success)' }}>{formatMoney(stats.collectedThisMonth)}</strong>
-            <span className="sub">من أصل {formatMoney(stats.expectedThisMonth)}</span>
+            <small>{tr('المحصّل هذا الشهر', 'Collected This Month')}</small>
+            <strong style={{ color: 'var(--success)' }}>{money(stats.collectedThisMonth)}</strong>
+            <span className="sub">{tr(`من أصل ${money(stats.expectedThisMonth)}`, `of ${money(stats.expectedThisMonth)}`)}</span>
           </div>
           <div className="kpi-icon" style={{ background: 'var(--success-soft)', color: 'var(--success)' }}>
             <Wallet size={20} />
@@ -112,9 +117,9 @@ export function Dashboard() {
 
         <div className="card kpi-card">
           <div>
-            <small>إجمالي المتأخرات</small>
-            <strong style={{ color: 'var(--danger)' }}>{formatMoney(stats.overdueAmount)}</strong>
-            <span className="sub">{stats.overdueCount} دفعات متأخرة</span>
+            <small>{tr('إجمالي المتأخرات', 'Total Overdue')}</small>
+            <strong style={{ color: 'var(--danger)' }}>{money(stats.overdueAmount)}</strong>
+            <span className="sub">{stats.overdueCount} {tr('دفعات متأخرة', 'overdue payments')}</span>
           </div>
           <div className="kpi-icon" style={{ background: 'var(--danger-soft)', color: 'var(--danger)' }}>
             <AlertTriangle size={20} />
@@ -123,9 +128,9 @@ export function Dashboard() {
 
         <div className="card kpi-card">
           <div>
-            <small>{user?.role === 'TENANT' ? 'العقود النشطة' : 'نسبة الإشغال'}</small>
+            <small>{user?.role === 'TENANT' ? tr('العقود النشطة', 'Active Leases') : tr('نسبة الإشغال', 'Occupancy Rate')}</small>
             <strong>{user?.role === 'TENANT' ? stats.activeContracts : `${stats.occupancyRate}%`}</strong>
-            <span className="sub">{stats.rentedUnits} مؤجرة من {stats.totalUnits} وحدات</span>
+            <span className="sub">{stats.rentedUnits} {tr('مؤجرة من', 'rented of')} {stats.totalUnits} {tr('وحدات', 'units')}</span>
           </div>
           <div className="kpi-icon" style={{ background: 'var(--primary-soft)', color: 'var(--primary)' }}>
             <Building2 size={20} />
@@ -134,11 +139,15 @@ export function Dashboard() {
 
         <div className="card kpi-card">
           <div>
-            <small>طلبات صيانة مفتوحة</small>
-            <strong style={{ color: 'var(--accent)' }}>{stats.openMaintenanceCount}</strong>
-            <span className="sub">{stats.underReviewCount > 0 ? `${stats.underReviewCount} إيصال بانتظار المراجعة` : 'لا توجد إيصالات معلقة'}</span>
+            <small>{tr('طلبات صيانة مفتوحة', 'Open Maintenance')}</small>
+            <strong style={{ color: 'var(--primary)' }}>{stats.openMaintenanceCount}</strong>
+            <span className="sub">
+              {stats.underReviewCount > 0
+                ? tr(`${stats.underReviewCount} إيصال بانتظار المراجعة`, `${stats.underReviewCount} receipt pending review`)
+                : tr('لا توجد إيصالات معلقة', 'No pending receipts')}
+            </span>
           </div>
-          <div className="kpi-icon" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
+          <div className="kpi-icon" style={{ background: 'var(--primary-soft)', color: 'var(--primary)' }}>
             <Wrench size={20} />
           </div>
         </div>
@@ -148,8 +157,8 @@ export function Dashboard() {
       <div className="grid-2" style={{ gridTemplateColumns: '1.35fr 0.65fr', alignItems: 'start' }}>
         <div className="card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-            <h3>التحصيل الشهري (آخر 6 أشهر)</h3>
-            <span className="badge badge-muted">بالجنيه المصري</span>
+            <h3>{tr('التحصيل الشهري (آخر 6 أشهر)', 'Monthly Collections (Last 6 Months)')}</h3>
+            <span className="badge badge-muted">{tr('بالجنيه المصري', 'EGP')}</span>
           </div>
           <div style={{ width: '100%', height: 270, direction: 'ltr' }}>
             <ResponsiveContainer>
@@ -158,17 +167,16 @@ export function Dashboard() {
                 <XAxis dataKey="month" stroke="var(--text-muted)" fontSize={12} />
                 <YAxis stroke="var(--text-muted)" fontSize={12} />
                 <Tooltip
-                  formatter={(value: number) => formatMoney(value)}
+                  formatter={(value: number) => money(value)}
                   contentStyle={{
                     background: 'var(--surface)',
                     borderColor: 'var(--border)',
                     borderRadius: 10,
-                    direction: 'rtl',
                   }}
                 />
                 <Legend />
-                <Bar dataKey="collected" name="المحصّل" fill="#0f766e" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="overdue" name="المتأخر" fill="#dc2626" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="collected" name={tr('المحصّل', 'Collected')} fill="#b85c38" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="overdue" name={tr('المتأخر', 'Overdue')} fill="#be123c" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -176,21 +184,21 @@ export function Dashboard() {
 
         <div className="card">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.9rem' }}>
-            <CalendarClock size={18} color="var(--accent)" />
-            <h3 style={{ margin: 0 }}>عقود تنتهي قريباً</h3>
+            <CalendarClock size={18} color="var(--primary)" />
+            <h3 style={{ margin: 0 }}>{tr('عقود تنتهي قريباً', 'Expiring Leases')}</h3>
           </div>
           {data.expiringContracts.length === 0 ? (
-            <div className="empty-state" style={{ padding: '1.25rem 0' }}>لا توجد عقود قريبة من الانتهاء.</div>
+            <div className="empty-state" style={{ padding: '1.25rem 0' }}>{tr('لا توجد عقود قريبة من الانتهاء.', 'No leases expiring soon.')}</div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               {data.expiringContracts.map((c) => (
                 <div key={c.id} style={{ background: 'var(--surface-2)', borderRadius: 10, padding: '0.75rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.2rem' }}>
-                    <strong>وحدة {c.unitNumber}</strong>
-                    <span className="badge badge-warning">باقي {c.daysLeft} يوم</span>
+                    <strong>{tr('وحدة', 'Unit')} {c.unitNumber}</strong>
+                    <span className="badge badge-warning">{tr(`باقي ${c.daysLeft} يوم`, `${c.daysLeft}d left`)}</span>
                   </div>
                   <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-                    {c.tenantName} · ينتهي {formatDate(c.endDate)}
+                    {c.tenantName} · {tr('ينتهي', 'Ends')} {formatDate(c.endDate)}
                   </div>
                   {user?.role === 'ADMIN' && (
                     <a
@@ -204,7 +212,7 @@ export function Dashboard() {
                       style={{ marginTop: '0.55rem' }}
                     >
                       <MessageCircle size={14} />
-                      <span>تذكير تجديد</span>
+                      <span>{tr('تذكير تجديد', 'Renewal reminder')}</span>
                     </a>
                   )}
                 </div>
@@ -218,11 +226,11 @@ export function Dashboard() {
       <div className="grid-2">
         <div className="card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.9rem' }}>
-            <h3 style={{ margin: 0 }}>أحدث طلبات الصيانة المفتوحة</h3>
-            <Link to="/app/maintenance" className="btn btn-ghost btn-sm">عرض الكل</Link>
+            <h3 style={{ margin: 0 }}>{tr('أحدث طلبات الصيانة المفتوحة', 'Recent Open Maintenance')}</h3>
+            <Link to="/app/maintenance" className="btn btn-ghost btn-sm">{tr('عرض الكل', 'View All')}</Link>
           </div>
           {data.recentMaintenance.length === 0 ? (
-            <div className="empty-state" style={{ padding: '1rem 0' }}>كل طلبات الصيانة مغلقة.</div>
+            <div className="empty-state" style={{ padding: '1rem 0' }}>{tr('كل طلبات الصيانة مغلقة.', 'All tickets are resolved.')}</div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               {data.recentMaintenance.map((m) => (
@@ -230,11 +238,11 @@ export function Dashboard() {
                   <div>
                     <div style={{ fontWeight: 700 }}>{m.title}</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                      وحدة {m.unit.unitNumber} · {m.unit.property.name}
+                      {tr('وحدة', 'Unit')} {m.unit.unitNumber} · {m.unit.property.name}
                     </div>
                   </div>
                   <span className={`badge ${MAINT_STATUS_META[m.status]?.badge || 'badge-muted'}`}>
-                    {MAINT_STATUS_META[m.status]?.label || m.status}
+                    {isEn ? MAINT_EN[m.status] || m.status : MAINT_STATUS_META[m.status]?.label || m.status}
                   </span>
                 </div>
               ))}
@@ -246,7 +254,7 @@ export function Dashboard() {
           <div className="card">
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.9rem' }}>
               <Activity size={18} color="var(--primary)" />
-              <h3 style={{ margin: 0 }}>سجل النشاط الأخير</h3>
+              <h3 style={{ margin: 0 }}>{tr('سجل النشاط الأخير', 'Recent Activity Log')}</h3>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               {data.activities.map((a) => (

@@ -1,38 +1,51 @@
 import { Link } from 'react-router-dom'
-import { Target, ShieldCheck, Layers, ArrowLeft } from 'lucide-react'
+import { Target, ShieldCheck, Layers, ArrowLeft, ArrowRight } from 'lucide-react'
 import { PublicLayout } from '../../components/PublicLayout'
 import { Reveal, CountUp } from '../../components/Motion'
+import { useLang } from '../../context/LangContext'
 import { assetUrl } from '../../lib/publicData'
 
 export function About() {
+  const { tr, isEn } = useLang()
+  const Arrow = isEn ? ArrowRight : ArrowLeft
+
   return (
     <PublicLayout>
       <section className="page-banner">
-        <img src={assetUrl('images/hero-tower.jpg')} alt="برج عقاري حديث" className="page-banner-img" />
+        <img src={assetUrl('images/hero-tower.jpg')} alt="Modern residential tower" className="page-banner-img" />
         <div className="container page-banner-content">
-          <span className="eyebrow">عن نظام عقارك</span>
-          <h1>صُمم ليجعل إدارة العقارات واضحة، دقيقة، ومربحة</h1>
-          <p>نجمع بين بساطة الواجهة العربية وقوة الأنظمة المالية حتى يركز مالك العقار ومدير المكتب على تنمية المحفظة بدلاً من الجداول اليدوية.</p>
+          <span className="eyebrow">{tr('عن نظام عقارك', 'About Aqarak')}</span>
+          <h1>{tr('صُمم ليجعل إدارة العقارات واضحة، دقيقة، ومربحة', 'Built to make property management clear, accurate, and profitable')}</h1>
+          <p>{tr(
+            'نجمع بين بساطة الواجهة وقوة الأنظمة المالية حتى يركز مالك العقار ومدير المكتب على تنمية المحفظة بدلاً من الجداول اليدوية.',
+            'Combining a calm interface with strong relational accounting so landlords and offices can focus on growing their portfolios.'
+          )}</p>
         </div>
       </section>
 
       <section className="section">
         <div className="container split-row">
           <Reveal direction="right">
-            <span className="section-kicker">القصة والهدف</span>
+            <span className="section-kicker">{tr('القصة والهدف', 'Our Mission')}</span>
             <h2 style={{ fontSize: 'clamp(1.6rem, 2.5vw, 2.2rem)', fontWeight: 900, marginBottom: '0.85rem' }}>
-              لماذا بنينا «عقارك»؟
+              {tr('لماذا بنينا «عقارك»؟', 'Why we built Aqarak')}
             </h2>
             <p style={{ color: 'var(--text-muted)', marginBottom: '1rem' }}>
-              أغلب ملاك العمارات والمكاتب العقارية في مصر والخليج يعتمدون على مزيج مرهق من ملفات إكسيل ومحادثات واتساب ودفاتر ورقية. النتيجة المعتادة: دفعات متأخرة لا تُكتشف إلا متأخراً، ومصروفات صيانة غير واضحة عند تسوية حساب المالك.
+              {tr(
+                'أغلب ملاك العمارات والمكاتب العقارية في مصر والخليج يعتمدون على مزيج مرهق من ملفات إكسيل ومحادثات واتساب ودفاتر ورقية. النتيجة المعتادة: دفعات متأخرة لا تُكتشف إلا متأخراً، ومصروفات صيانة غير واضحة عند تسوية حساب المالك.',
+                'Most landlords and brokerage offices rely on scattered spreadsheets, WhatsApp threads, and paper ledgers — leading to late rent discoveries and messy owner payout settlements.'
+              )}
             </p>
             <p style={{ color: 'var(--text-muted)' }}>
-              «عقارك» يعيد بناء هذه الدورة بالكامل في نظام واحد سريع ومترابط يضع الأرقام الدقيقة أمام كل طرف في الوقت المناسب.
+              {tr(
+                '«عقارك» يعيد بناء هذه الدورة بالكامل في نظام واحد سريع ومترابط يضع الأرقام الدقيقة أمام كل طرف في الوقت المناسب.',
+                'Aqarak unifies the entire cycle inside one fast, role-scoped platform that keeps accurate numbers in front of every stakeholder.'
+              )}
             </p>
           </Reveal>
           <Reveal direction="left" delay={100}>
             <div className="split-img">
-              <img src={assetUrl('images/architect-desk.jpg')} alt="مخططات معمارية ومفاتيح عقارية" />
+              <img src={assetUrl('images/architect-desk.jpg')} alt="Architectural blueprints and brass keys" />
             </div>
           </Reveal>
         </div>
@@ -41,10 +54,10 @@ export function About() {
       <section className="section section-dark">
         <div className="container grid-4" style={{ textAlign: 'center' }}>
           {[
-            { num: 120, suffix: '+', label: 'وحدة عقارية في النماذج' },
-            { num: 96, suffix: '%', label: 'متوسط نسبة التحصيل' },
-            { num: 3, suffix: '', label: 'بوابات بصلاحيات منفصلة' },
-            { num: 100, suffix: '%', label: 'دعم عربي RTL ووضع داكن' },
+            { num: 120, suffix: '+', label: tr('وحدة عقارية في النماذج', 'Sample managed units') },
+            { num: 96, suffix: '%', label: tr('متوسط نسبة التحصيل', 'Average collection rate') },
+            { num: 3, suffix: '', label: tr('بوابات بصلاحيات منفصلة', 'Role-scoped portals') },
+            { num: 100, suffix: '%', label: tr('دعم عربي وإنجليزي + وضع داكن', 'AR/EN bilingual + dark mode') },
           ].map((stat, i) => (
             <Reveal key={stat.label} delay={i * 80}>
               <div>
@@ -62,9 +75,9 @@ export function About() {
         <div className="container">
           <div className="grid-3" style={{ marginBottom: '2.5rem' }}>
             {[
-              { icon: Target, title: 'الوضوح المالي أولاً', desc: 'كل دفعة، عمولة، ومصروف صيانة موثق بحالته وتاريخه وطريقة سداده.' },
-              { icon: ShieldCheck, title: 'أمان وصلاحيات صارمة', desc: 'عزل كامل لبيانات الملاك والمستأجرين عبر JWT و RBAC على السيرفر.' },
-              { icon: Layers, title: 'بنية قابلة للتوسع', desc: 'مبني بـ React و TypeScript و Node.js و Prisma ليكون سهل التطوير والربط مستقبلاً.' },
+              { icon: Target, title: tr('الوضوح المالي أولاً', 'Financial Clarity First'), desc: tr('كل دفعة، عمولة، ومصروف صيانة موثق بحالته وتاريخه وطريقة سداده.', 'Every payment, commission, and maintenance expense is tracked with status, date, and method.') },
+              { icon: ShieldCheck, title: tr('أمان وصلاحيات صارمة', 'Strict Security & RBAC'), desc: tr('عزل كامل لبيانات الملاك والمستأجرين عبر JWT و RBAC على السيرفر.', 'Full tenant and owner data isolation enforced server-side with JWT & RBAC.') },
+              { icon: Layers, title: tr('بنية قابلة للتوسع', 'Built to Scale'), desc: tr('مبني بـ React و TypeScript و Node.js و Prisma و PostgreSQL ليكون سهل التطوير والربط مستقبلاً.', 'Powered by React, TypeScript, Node.js, Prisma, and PostgreSQL for long-term maintainability.') },
             ].map((v, i) => {
               const Icon = v.icon
               return (
@@ -81,12 +94,12 @@ export function About() {
 
           <div className="card" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', padding: '1.75rem' }}>
             <div>
-              <h3 style={{ marginBottom: '0.25rem' }}>جاهز لتجربة النسخة الحية؟</h3>
-              <p className="muted">ادخل الآن باستخدام أي دور من الأدوار الثلاثة وشاهد النظام يعمل فعلياً.</p>
+              <h3 style={{ marginBottom: '0.25rem' }}>{tr('جاهز لتجربة النسخة الحية؟', 'Ready to try the live demo?')}</h3>
+              <p className="muted">{tr('ادخل الآن باستخدام أي دور من الأدوار الثلاثة وشاهد النظام يعمل فعلياً.', 'Jump in with any of the three roles and test the full system live.')}</p>
             </div>
             <Link to="/login" className="btn btn-primary">
-              <span>جرّب النسخة التجريبية</span>
-              <ArrowLeft size={16} />
+              <span>{tr('جرّب النسخة التجريبية', 'Open Live Demo')}</span>
+              <Arrow size={16} />
             </Link>
           </div>
         </div>

@@ -2,7 +2,11 @@ import { FormEvent, useEffect, useState } from 'react'
 import { Building2, Plus, X, MapPin } from 'lucide-react'
 import { api } from '../../lib/api'
 import { useAuth } from '../../context/AuthContext'
+import { useLang } from '../../context/LangContext'
 import { formatMoney, UNIT_STATUS_META, UNIT_TYPE_LABELS } from '../../lib/format'
+
+const UNIT_TYPE_EN: Record<string, string> = { APARTMENT: 'Apartment', OFFICE: 'Office', SHOP: 'Retail Shop', VILLA: 'Villa' }
+const UNIT_STATUS_EN: Record<string, string> = { RENTED: 'Rented', AVAILABLE: 'Available', MAINTENANCE: 'Maintenance' }
 
 interface Unit {
   id: string
@@ -34,6 +38,7 @@ interface Owner {
 
 export function Properties() {
   const { user } = useAuth()
+  const { tr, isEn } = useLang()
   const [properties, setProperties] = useState<Property[]>([])
   const [owners, setOwners] = useState<Owner[]>([])
   const [showPropModal, setShowPropModal] = useState(false)
@@ -58,6 +63,8 @@ export function Properties() {
     defaultRent: '15000',
   })
 
+  const money = (v: number) => (isEn ? `${Math.round(v || 0).toLocaleString('en-US')} EGP` : formatMoney(v))
+
   const load = async () => {
     try {
       const [propsData, ownersData] = await Promise.all([
@@ -70,7 +77,7 @@ export function Properties() {
         setPropForm((prev) => ({ ...prev, ownerId: ownersData[0].id }))
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'تعذر تحميل العقارات')
+      setError(err instanceof Error ? err.message : tr('تعذر تحميل العقارات', 'Failed to load properties'))
     }
   }
 
@@ -90,7 +97,7 @@ export function Properties() {
       setPropForm({ ownerId: owners[0]?.id || '', name: '', city: 'القاهرة', district: '', address: '', floorsCount: '4' })
       await load()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'تعذر إضافة العقار')
+      setError(err instanceof Error ? err.message : tr('تعذر إضافة العقار', 'Failed to add property'))
     }
   }
 
@@ -115,7 +122,7 @@ export function Properties() {
       setUnitForm({ unitNumber: '', floor: '1', type: 'APARTMENT', area: '140', rooms: '3', defaultRent: '15000' })
       await load()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'تعذر إضافة الوحدة')
+      setError(err instanceof Error ? err.message : tr('تعذر إضافة الوحدة', 'Failed to add unit'))
     }
   }
 
@@ -123,13 +130,13 @@ export function Properties() {
     <>
       <div className="page-head">
         <div>
-          <h1>العمارات والوحدات</h1>
-          <p>استعراض المباني العقارية والوحدات السكنية والتجارية وحالة إشغال كل وحدة.</p>
+          <h1>{tr('العمارات والوحدات', 'Properties & Units')}</h1>
+          <p>{tr('استعراض المباني العقارية والوحدات السكنية والتجارية وحالة إشغال كل وحدة.', 'Manage buildings, residential/commercial units, and live occupancy status.')}</p>
         </div>
         {user?.role === 'ADMIN' && (
           <button className="btn btn-primary btn-sm" onClick={() => setShowPropModal(true)}>
             <Plus size={16} />
-            <span>إضافة عمارة جديدة</span>
+            <span>{tr('إضافة عمارة جديدة', 'Add Property')}</span>
           </button>
         )}
       </div>
@@ -155,19 +162,19 @@ export function Properties() {
                   </div>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                  <span className="badge badge-muted">المالك: {prop.owner.name}</span>
-                  <span className="badge badge-success">{rented} / {prop.units.length} مؤجرة</span>
+                  <span className="badge badge-muted">{tr('المالك:', 'Owner:')} {prop.owner.name}</span>
+                  <span className="badge badge-success">{rented} / {prop.units.length} {tr('مؤجرة', 'rented')}</span>
                   {user?.role === 'ADMIN' && (
                     <button className="btn btn-outline btn-sm" onClick={() => setShowUnitModal(prop.id)}>
                       <Plus size={14} />
-                      <span>إضافة وحدة</span>
+                      <span>{tr('إضافة وحدة', 'Add Unit')}</span>
                     </button>
                   )}
                 </div>
               </div>
 
               {prop.units.length === 0 ? (
-                <div className="empty-state" style={{ padding: '1rem 0' }}>لا توجد وحدات مضافة بعد.</div>
+                <div className="empty-state" style={{ padding: '1rem 0' }}>{tr('لا توجد وحدات مضافة بعد.', 'No units added yet.')}</div>
               ) : (
                 <div className="grid-4">
                   {prop.units.map((unit) => {
@@ -176,17 +183,17 @@ export function Properties() {
                     return (
                       <div key={unit.id} style={{ background: 'var(--surface-2)', borderRadius: 12, padding: '0.85rem', border: '1px solid var(--border)' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
-                          <strong>وحدة {unit.unitNumber}</strong>
-                          <span className={`badge ${meta.badge}`}>{meta.label}</span>
+                          <strong>{tr('وحدة', 'Unit')} {unit.unitNumber}</strong>
+                          <span className={`badge ${meta.badge}`}>{isEn ? UNIT_STATUS_EN[unit.status] || meta.label : meta.label}</span>
                         </div>
                         <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                          {UNIT_TYPE_LABELS[unit.type] || unit.type} · الدور {unit.floor} · {unit.area} م²
+                          {isEn ? UNIT_TYPE_EN[unit.type] || unit.type : UNIT_TYPE_LABELS[unit.type] || unit.type} · {tr('الدور', 'Floor')} {unit.floor} · {unit.area} {tr('م²', 'sqm')}
                         </div>
                         <div style={{ fontWeight: 800, color: 'var(--primary)', marginTop: '0.35rem' }}>
-                          {formatMoney(unit.defaultRent)} <small style={{ color: 'var(--text-muted)', fontWeight: 600 }}>/ شهر</small>
+                          {money(unit.defaultRent)} <small style={{ color: 'var(--text-muted)', fontWeight: 600 }}>/ {tr('شهر', 'mo')}</small>
                         </div>
                         <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
-                          {tenant ? `المستأجر: ${tenant.name}` : 'غير مؤجرة حالياً'}
+                          {tenant ? `${tr('المستأجر:', 'Tenant:')} ${tenant.name}` : tr('غير مؤجرة حالياً', 'Currently vacant')}
                         </div>
                       </div>
                     )
@@ -198,101 +205,99 @@ export function Properties() {
         })}
       </div>
 
-      {/* Add Property Modal */}
       {showPropModal && (
         <div className="modal-backdrop" onClick={() => setShowPropModal(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <div className="modal-head">
-              <h3>إضافة عمارة جديدة</h3>
+              <h3>{tr('إضافة عمارة جديدة', 'Add New Property')}</h3>
               <button className="btn btn-ghost btn-sm" onClick={() => setShowPropModal(false)}><X size={18} /></button>
             </div>
             <form onSubmit={handleAddProperty} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <div className="field">
-                <label>اسم العقار / العمارة</label>
-                <input className="input" required value={propForm.name} onChange={(e) => setPropForm({ ...propForm, name: e.target.value })} placeholder="مثال: برج السلام" />
+                <label>{tr('اسم العقار / العمارة', 'Property Name')}</label>
+                <input className="input" required value={propForm.name} onChange={(e) => setPropForm({ ...propForm, name: e.target.value })} placeholder={tr('مثال: برج السلام', 'e.g. Al-Salam Tower')} />
               </div>
               <div className="field">
-                <label>المالك</label>
+                <label>{tr('المالك', 'Owner')}</label>
                 <select className="select" required value={propForm.ownerId} onChange={(e) => setPropForm({ ...propForm, ownerId: e.target.value })}>
                   {owners.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
                 </select>
               </div>
               <div className="form-grid">
                 <div className="field">
-                  <label>المدينة</label>
+                  <label>{tr('المدينة', 'City')}</label>
                   <input className="input" required value={propForm.city} onChange={(e) => setPropForm({ ...propForm, city: e.target.value })} />
                 </div>
                 <div className="field">
-                  <label>الحي / المنطقة</label>
-                  <input className="input" required value={propForm.district} onChange={(e) => setPropForm({ ...propForm, district: e.target.value })} placeholder="المعادي / التجمع..." />
+                  <label>{tr('الحي / المنطقة', 'District')}</label>
+                  <input className="input" required value={propForm.district} onChange={(e) => setPropForm({ ...propForm, district: e.target.value })} />
                 </div>
               </div>
               <div className="form-grid">
                 <div className="field">
-                  <label>العنوان التفصيلي</label>
+                  <label>{tr('العنوان التفصيلي', 'Address')}</label>
                   <input className="input" required value={propForm.address} onChange={(e) => setPropForm({ ...propForm, address: e.target.value })} />
                 </div>
                 <div className="field">
-                  <label>عدد الأدوار</label>
+                  <label>{tr('عدد الأدوار', 'Floors')}</label>
                   <input className="input" type="number" min={1} required value={propForm.floorsCount} onChange={(e) => setPropForm({ ...propForm, floorsCount: e.target.value })} />
                 </div>
               </div>
               <div className="modal-actions">
-                <button type="button" className="btn btn-outline" onClick={() => setShowPropModal(false)}>إلغاء</button>
-                <button type="submit" className="btn btn-primary">حفظ العقار</button>
+                <button type="button" className="btn btn-outline" onClick={() => setShowPropModal(false)}>{tr('إلغاء', 'Cancel')}</button>
+                <button type="submit" className="btn btn-primary">{tr('حفظ العقار', 'Save Property')}</button>
               </div>
             </form>
           </div>
         </div>
       )}
 
-      {/* Add Unit Modal */}
       {showUnitModal && (
         <div className="modal-backdrop" onClick={() => setShowUnitModal(null)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <div className="modal-head">
-              <h3>إضافة وحدة جديدة</h3>
+              <h3>{tr('إضافة وحدة جديدة', 'Add New Unit')}</h3>
               <button className="btn btn-ghost btn-sm" onClick={() => setShowUnitModal(null)}><X size={18} /></button>
             </div>
             <form onSubmit={handleAddUnit} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <div className="form-grid">
                 <div className="field">
-                  <label>رقم الوحدة</label>
+                  <label>{tr('رقم الوحدة', 'Unit Number')}</label>
                   <input className="input" required value={unitForm.unitNumber} onChange={(e) => setUnitForm({ ...unitForm, unitNumber: e.target.value })} placeholder="A-302" />
                 </div>
                 <div className="field">
-                  <label>النوع</label>
+                  <label>{tr('النوع', 'Type')}</label>
                   <select className="select" value={unitForm.type} onChange={(e) => setUnitForm({ ...unitForm, type: e.target.value })}>
-                    <option value="APARTMENT">شقة</option>
-                    <option value="OFFICE">مكتب إداري</option>
-                    <option value="SHOP">محل تجاري</option>
-                    <option value="VILLA">فيلا</option>
+                    <option value="APARTMENT">{tr('شقة', 'Apartment')}</option>
+                    <option value="OFFICE">{tr('مكتب إداري', 'Office')}</option>
+                    <option value="SHOP">{tr('محل تجاري', 'Retail Shop')}</option>
+                    <option value="VILLA">{tr('فيلا', 'Villa')}</option>
                   </select>
                 </div>
               </div>
               <div className="form-grid">
                 <div className="field">
-                  <label>الدور</label>
+                  <label>{tr('الدور', 'Floor')}</label>
                   <input className="input" type="number" min={0} required value={unitForm.floor} onChange={(e) => setUnitForm({ ...unitForm, floor: e.target.value })} />
                 </div>
                 <div className="field">
-                  <label>المساحة (م²)</label>
+                  <label>{tr('المساحة (م²)', 'Area (sqm)')}</label>
                   <input className="input" type="number" min={10} required value={unitForm.area} onChange={(e) => setUnitForm({ ...unitForm, area: e.target.value })} />
                 </div>
               </div>
               <div className="form-grid">
                 <div className="field">
-                  <label>عدد الغرف</label>
+                  <label>{tr('عدد الغرف', 'Rooms')}</label>
                   <input className="input" type="number" min={0} required value={unitForm.rooms} onChange={(e) => setUnitForm({ ...unitForm, rooms: e.target.value })} />
                 </div>
                 <div className="field">
-                  <label>الإيجار الشهري الافتراضي (ج.م)</label>
+                  <label>{tr('الإيجار الشهري الافتراضي (ج.م)', 'Default Monthly Rent (EGP)')}</label>
                   <input className="input" type="number" min={100} required value={unitForm.defaultRent} onChange={(e) => setUnitForm({ ...unitForm, defaultRent: e.target.value })} />
                 </div>
               </div>
               <div className="modal-actions">
-                <button type="button" className="btn btn-outline" onClick={() => setShowUnitModal(null)}>إلغاء</button>
-                <button type="submit" className="btn btn-primary">حفظ الوحدة</button>
+                <button type="button" className="btn btn-outline" onClick={() => setShowUnitModal(null)}>{tr('إلغاء', 'Cancel')}</button>
+                <button type="submit" className="btn btn-primary">{tr('حفظ الوحدة', 'Save Unit')}</button>
               </div>
             </form>
           </div>
