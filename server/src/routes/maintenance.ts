@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { prisma } from '../lib/prisma'
 import { logActivity } from '../lib/activity'
+import { asyncHandler } from '../lib/asyncHandler'
 import { AuthRequest, requireAuth, requireRole } from '../middleware/auth'
 
 const router = Router()
@@ -23,7 +24,7 @@ const updateSchema = z.object({
   priority: z.enum(['LOW', 'MEDIUM', 'HIGH']).optional(),
 })
 
-router.get('/', requireAuth, async (req: AuthRequest, res) => {
+router.get('/', requireAuth, asyncHandler<AuthRequest>(async (req, res) => {
   const user = req.user!
   const where =
     user.role === 'OWNER' && user.ownerId
@@ -41,20 +42,42 @@ router.get('/', requireAuth, async (req: AuthRequest, res) => {
     orderBy: { createdAt: 'desc' },
   })
   res.json(requests)
-})
+}))
 
-router.post('/', requireAuth, requireRole('ADMIN', 'TENANT'), async (req: AuthRequest, res) => {
+router.post('/', requireAuth, requireRole('ADMIN', 'TENANT'), asyncHandler<AuthRequest>(async (req, res) => {
   const parsed = createSchema.safeParse(req.body)
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0]?.message || 'بيانات غير صالحة' })
     return
   }
 
-  const tenantId = req.user!.role === 'TENANT' ? req.user!.tenantId || null : null
+  let tenantId: string | null = null
+  if (req.user!.role === 'TENANT') {
+    tenantId = req.user!.tenantId || null
+    if (!tenantId) {
+      res.status(403).json({ error: 'حساب المستأجر غير مرتبط بأي عقد نشط.' })
+      return
+    }
+    // Prevent IDOR: verify this tenant actually holds an ACTIVE contract for the target unit.
+    const activeLease = await prisma.contract.findFirst({
+      where: {
+        unitId: parsed.data.unitId,
+        tenantId,
+        status: 'ACTIVE',
+      },
+      select: { id: true },
+    })
+    if (!activeLease) {
+      res.status(403).json({ error: 'لا يمكنك فتح طلب صيانة لوحدة غير مؤجرة لك.' })
+      return
+    }
+  }
+
   const created = await prisma.maintenanceRequest.create({
     data: {
       ...parsed.data,
       cost: req.user!.role === 'ADMIN' ? parsed.data.cost : 0,
+      chargedTo: req.user!.role === 'ADMIN' ? parsed.data.chargedTo : 'OWNER',
       tenantId,
       status: 'OPEN',
     },
@@ -70,9 +93,9 @@ router.post('/', requireAuth, requireRole('ADMIN', 'TENANT'), async (req: AuthRe
   })
 
   res.status(201).json(created)
-})
+}))
 
-router.patch('/:id', requireAuth, requireRole('ADMIN'), async (req: AuthRequest, res) => {
+router.patch('/:id', requireAuth, requireRole('ADMIN'), asyncHandler<AuthRequest>(async (req, res) => {
   const parsed = updateSchema.safeParse(req.body)
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0]?.message || 'بيانات غير صالحة' })
@@ -97,6 +120,6 @@ router.patch('/:id', requireAuth, requireRole('ADMIN'), async (req: AuthRequest,
   })
 
   res.json(updated)
-})
+}))
 
 export default router

@@ -2,7 +2,8 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { prisma } from '../lib/prisma'
 import { logActivity } from '../lib/activity'
-import { AuthRequest, requireAuth, requireRole } from '../middleware/auth'
+import { asyncHandler } from '../lib/asyncHandler'
+import { AuthRequest, blockInDemo, requireAuth, requireRole } from '../middleware/auth'
 
 const router = Router()
 
@@ -23,7 +24,7 @@ const tenantSchema = z.object({
   notes: z.string().optional(),
 })
 
-router.get('/owners', requireAuth, requireRole('ADMIN', 'OWNER'), async (req: AuthRequest, res) => {
+router.get('/owners', requireAuth, requireRole('ADMIN', 'OWNER'), asyncHandler<AuthRequest>(async (req, res) => {
   const user = req.user!
   const where = user.role === 'OWNER' && user.ownerId ? { id: user.ownerId } : {}
   const owners = await prisma.owner.findMany({
@@ -34,9 +35,9 @@ router.get('/owners', requireAuth, requireRole('ADMIN', 'OWNER'), async (req: Au
     orderBy: { createdAt: 'desc' },
   })
   res.json(owners)
-})
+}))
 
-router.post('/owners', requireAuth, requireRole('ADMIN'), async (req: AuthRequest, res) => {
+router.post('/owners', requireAuth, requireRole('ADMIN'), asyncHandler<AuthRequest>(async (req, res) => {
   const parsed = ownerSchema.safeParse(req.body)
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0]?.message || 'بيانات غير صالحة' })
@@ -53,14 +54,14 @@ router.post('/owners', requireAuth, requireRole('ADMIN'), async (req: AuthReques
     details: `تم تسجيل المالك "${owner.name}" بعمولة ${owner.commissionRate}%.`,
   })
   res.status(201).json(owner)
-})
+}))
 
-router.delete('/owners/:id', requireAuth, requireRole('ADMIN'), async (req, res) => {
+router.delete('/owners/:id', requireAuth, requireRole('ADMIN'), blockInDemo, asyncHandler(async (req, res) => {
   await prisma.owner.delete({ where: { id: req.params.id } })
   res.json({ ok: true })
-})
+}))
 
-router.get('/tenants', requireAuth, requireRole('ADMIN'), async (_req, res) => {
+router.get('/tenants', requireAuth, requireRole('ADMIN'), asyncHandler(async (_req, res) => {
   const tenants = await prisma.tenant.findMany({
     include: {
       contracts: {
@@ -74,9 +75,9 @@ router.get('/tenants', requireAuth, requireRole('ADMIN'), async (_req, res) => {
     orderBy: { createdAt: 'desc' },
   })
   res.json(tenants)
-})
+}))
 
-router.post('/tenants', requireAuth, requireRole('ADMIN'), async (req: AuthRequest, res) => {
+router.post('/tenants', requireAuth, requireRole('ADMIN'), asyncHandler<AuthRequest>(async (req, res) => {
   const parsed = tenantSchema.safeParse(req.body)
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0]?.message || 'بيانات غير صالحة' })
@@ -93,11 +94,11 @@ router.post('/tenants', requireAuth, requireRole('ADMIN'), async (req: AuthReque
     details: `تم تسجيل المستأجر "${tenant.name}".`,
   })
   res.status(201).json(tenant)
-})
+}))
 
-router.delete('/tenants/:id', requireAuth, requireRole('ADMIN'), async (req, res) => {
+router.delete('/tenants/:id', requireAuth, requireRole('ADMIN'), blockInDemo, asyncHandler(async (req, res) => {
   await prisma.tenant.delete({ where: { id: req.params.id } })
   res.json({ ok: true })
-})
+}))
 
 export default router

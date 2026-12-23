@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { prisma } from '../lib/prisma'
 import { generateSchedule } from '../lib/dates'
 import { logActivity } from '../lib/activity'
+import { asyncHandler } from '../lib/asyncHandler'
 import { AuthRequest, requireAuth, requireRole } from '../middleware/auth'
 
 const router = Router()
@@ -19,7 +20,7 @@ const createContractSchema = z.object({
   notes: z.string().optional(),
 })
 
-router.get('/', requireAuth, async (req: AuthRequest, res) => {
+router.get('/', requireAuth, asyncHandler<AuthRequest>(async (req, res) => {
   const user = req.user!
   const where =
     user.role === 'OWNER' && user.ownerId
@@ -38,9 +39,9 @@ router.get('/', requireAuth, async (req: AuthRequest, res) => {
     orderBy: { createdAt: 'desc' },
   })
   res.json(contracts)
-})
+}))
 
-router.post('/', requireAuth, requireRole('ADMIN'), async (req: AuthRequest, res) => {
+router.post('/', requireAuth, requireRole('ADMIN'), asyncHandler<AuthRequest>(async (req, res) => {
   const parsed = createContractSchema.safeParse(req.body)
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0]?.message || 'بيانات العقد غير صالحة' })
@@ -111,9 +112,9 @@ router.post('/', requireAuth, requireRole('ADMIN'), async (req: AuthRequest, res
   })
 
   res.status(201).json({ ...created, generatedPaymentsCount: schedule.length })
-})
+}))
 
-router.patch('/:id/terminate', requireAuth, requireRole('ADMIN'), async (req: AuthRequest, res) => {
+router.patch('/:id/terminate', requireAuth, requireRole('ADMIN'), asyncHandler<AuthRequest>(async (req, res) => {
   const existing = await prisma.contract.findUnique({
     where: { id: req.params.id },
     include: { unit: true },
@@ -144,6 +145,6 @@ router.patch('/:id/terminate', requireAuth, requireRole('ADMIN'), async (req: Au
   })
 
   res.json(updated)
-})
+}))
 
 export default router

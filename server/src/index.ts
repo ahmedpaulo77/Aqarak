@@ -2,6 +2,7 @@ import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
+import { Prisma } from '@prisma/client'
 import authRoutes from './routes/auth'
 import dashboardRoutes from './routes/dashboard'
 import propertiesRoutes from './routes/properties'
@@ -37,8 +38,22 @@ app.use('/api/payments', paymentsRoutes)
 app.use('/api/maintenance', maintenanceRoutes)
 app.use('/api/reports', reportsRoutes)
 
-// Global error handler
-app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+// Global error handler (maps Prisma errors cleanly)
+app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  if (err instanceof Prisma.PrismaClientKnownRequestError) {
+    if (err.code === 'P2002') {
+      res.status(409).json({ error: 'هذه البيانات مسجّلة بالفعل (قيمة مكررة).' })
+      return
+    }
+    if (err.code === 'P2025') {
+      res.status(404).json({ error: 'السجل المطلوب غير موجود.' })
+      return
+    }
+    if (err.code === 'P2003') {
+      res.status(400).json({ error: 'المعرّف المرتبط غير صالح أو غير موجود.' })
+      return
+    }
+  }
   console.error('Unhandled API Error:', err)
   res.status(500).json({ error: 'حدث خطأ داخلي في الخادم' })
 })

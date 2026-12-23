@@ -34,3 +34,11 @@ export function requireRole(...roles: Role[]) {
     next()
   }
 }
+
+export function blockInDemo(_req: Request, res: Response, next: NextFunction): void {
+  if (process.env.DEMO_MODE === 'true') {
+    res.status(403).json({ error: 'عمليات الحذف معطّلة في النسخة التجريبية لحماية البيانات.' })
+    return
+  }
+  next()
+}

@@ -2,7 +2,8 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { prisma } from '../lib/prisma'
 import { logActivity } from '../lib/activity'
-import { AuthRequest, requireAuth, requireRole } from '../middleware/auth'
+import { asyncHandler } from '../lib/asyncHandler'
+import { AuthRequest, blockInDemo, requireAuth, requireRole } from '../middleware/auth'
 
 const router = Router()
 
@@ -28,7 +29,8 @@ const unitSchema = z.object({
   notes: z.string().optional(),
 })
 
-router.get('/', requireAuth, async (req: AuthRequest, res) => {
+// Restricted to ADMIN and OWNER so TENANT cannot list other properties or tenants' contacts.
+router.get('/', requireAuth, requireRole('ADMIN', 'OWNER'), asyncHandler<AuthRequest>(async (req, res) => {
   const user = req.user!
   const where = user.role === 'OWNER' && user.ownerId ? { ownerId: user.ownerId } : {}
   const properties = await prisma.property.findMany({
@@ -49,9 +51,9 @@ router.get('/', requireAuth, async (req: AuthRequest, res) => {
     orderBy: { createdAt: 'desc' },
   })
   res.json(properties)
-})
+}))
 
-router.post('/', requireAuth, requireRole('ADMIN'), async (req: AuthRequest, res) => {
+router.post('/', requireAuth, requireRole('ADMIN'), asyncHandler<AuthRequest>(async (req, res) => {
   const parsed = propertySchema.safeParse(req.body)
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0]?.message || 'بيانات غير صالحة' })
@@ -69,9 +71,9 @@ router.post('/', requireAuth, requireRole('ADMIN'), async (req: AuthRequest, res
     details: `تمت إضافة العقار "${property.name}" في ${property.district}.`,
   })
   res.status(201).json(property)
-})
+}))
 
-router.delete('/:id', requireAuth, requireRole('ADMIN'), async (req: AuthRequest, res) => {
+router.delete('/:id', requireAuth, requireRole('ADMIN'), blockInDemo, asyncHandler<AuthRequest>(async (req, res) => {
   const existing = await prisma.property.findUnique({ where: { id: req.params.id } })
   if (!existing) {
     res.status(404).json({ error: 'العقار غير موجود' })
@@ -86,10 +88,10 @@ router.delete('/:id', requireAuth, requireRole('ADMIN'), async (req: AuthRequest
     details: `تم حذف العقار "${existing.name}".`,
   })
   res.json({ ok: true })
-})
+}))
 
-// Units
-router.get('/units', requireAuth, async (req: AuthRequest, res) => {
+// Units — restricted to ADMIN and OWNER.
+router.get('/units', requireAuth, requireRole('ADMIN', 'OWNER'), asyncHandler<AuthRequest>(async (req, res) => {
   const user = req.user!
   const where = user.role === 'OWNER' && user.ownerId ? { property: { ownerId: user.ownerId } } : {}
   const units = await prisma.unit.findMany({
@@ -105,9 +107,9 @@ router.get('/units', requireAuth, async (req: AuthRequest, res) => {
     orderBy: [{ propertyId: 'asc' }, { floor: 'asc' }, { unitNumber: 'asc' }],
   })
   res.json(units)
-})
+}))
 
-router.post('/units', requireAuth, requireRole('ADMIN'), async (req: AuthRequest, res) => {
+router.post('/units', requireAuth, requireRole('ADMIN'), asyncHandler<AuthRequest>(async (req, res) => {
   const parsed = unitSchema.safeParse(req.body)
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0]?.message || 'بيانات غير صالحة' })
@@ -125,9 +127,9 @@ router.post('/units', requireAuth, requireRole('ADMIN'), async (req: AuthRequest
     details: `تمت إضافة الوحدة ${unit.unitNumber} في ${unit.property.name}.`,
   })
   res.status(201).json(unit)
-})
+}))
 
-router.patch('/units/:id', requireAuth, requireRole('ADMIN'), async (req: AuthRequest, res) => {
+router.patch('/units/:id', requireAuth, requireRole('ADMIN'), asyncHandler<AuthRequest>(async (req, res) => {
   const parsed = unitSchema.partial().safeParse(req.body)
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0]?.message || 'بيانات غير صالحة' })
@@ -138,11 +140,11 @@ router.patch('/units/:id', requireAuth, requireRole('ADMIN'), async (req: AuthRe
     data: parsed.data,
   })
   res.json(unit)
-})
+}))
 
-router.delete('/units/:id', requireAuth, requireRole('ADMIN'), async (req: AuthRequest, res) => {
+router.delete('/units/:id', requireAuth, requireRole('ADMIN'), blockInDemo, asyncHandler<AuthRequest>(async (req, res) => {
   await prisma.unit.delete({ where: { id: req.params.id } })
   res.json({ ok: true })
-})
+}))
 
 export default router

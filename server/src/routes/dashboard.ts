@@ -1,11 +1,12 @@
 import { Router } from 'express'
 import { prisma } from '../lib/prisma'
 import { ARABIC_MONTHS } from '../lib/dates'
+import { asyncHandler } from '../lib/asyncHandler'
 import { AuthRequest, requireAuth } from '../middleware/auth'
 
 const router = Router()
 
-router.get('/summary', requireAuth, async (req: AuthRequest, res) => {
+router.get('/summary', requireAuth, asyncHandler<AuthRequest>(async (req, res) => {
   const user = req.user!
   const now = new Date()
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1)
@@ -94,7 +95,6 @@ router.get('/summary', requireAuth, async (req: AuthRequest, res) => {
     .filter((m) => m.chargedTo === 'OWNER')
     .reduce((sum, m) => sum + m.cost, 0)
 
-  // Monthly chart: last 6 months up to current month
   const monthlyChart = []
   for (let i = 5; i >= 0; i--) {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
@@ -130,6 +130,6 @@ router.get('/summary', requireAuth, async (req: AuthRequest, res) => {
     monthlyChart,
     activities,
   })
-})
+}))
 
 export default router

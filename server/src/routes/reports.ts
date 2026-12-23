@@ -1,10 +1,11 @@
 import { Router } from 'express'
 import { prisma } from '../lib/prisma'
+import { asyncHandler } from '../lib/asyncHandler'
 import { AuthRequest, requireAuth, requireRole } from '../middleware/auth'
 
 const router = Router()
 
-router.get('/owner-statements', requireAuth, requireRole('ADMIN', 'OWNER'), async (req: AuthRequest, res) => {
+router.get('/owner-statements', requireAuth, requireRole('ADMIN', 'OWNER'), asyncHandler<AuthRequest>(async (req, res) => {
   const user = req.user!
   const where = user.role === 'OWNER' && user.ownerId ? { id: user.ownerId } : {}
 
@@ -113,6 +114,6 @@ router.get('/owner-statements', requireAuth, requireRole('ADMIN', 'OWNER'), asyn
   })
 
   res.json(statements)
-})
+}))
 
 export default router

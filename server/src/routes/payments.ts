@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { prisma } from '../lib/prisma'
 import { logActivity } from '../lib/activity'
+import { asyncHandler } from '../lib/asyncHandler'
 import { AuthRequest, requireAuth, requireRole } from '../middleware/auth'
 
 const router = Router()
@@ -12,7 +13,7 @@ const paySchema = z.object({
   notes: z.string().optional(),
 })
 
-router.get('/', requireAuth, async (req: AuthRequest, res) => {
+router.get('/', requireAuth, asyncHandler<AuthRequest>(async (req, res) => {
   const user = req.user!
   const statusFilter = typeof req.query.status === 'string' && req.query.status !== 'ALL'
     ? { status: req.query.status }
@@ -42,10 +43,9 @@ router.get('/', requireAuth, async (req: AuthRequest, res) => {
     orderBy: { dueDate: 'asc' },
   })
   res.json(payments)
-})
+}))
 
-// Admin marks payment as paid (or approves a submitted receipt)
-router.post('/:id/mark-paid', requireAuth, requireRole('ADMIN'), async (req: AuthRequest, res) => {
+router.post('/:id/mark-paid', requireAuth, requireRole('ADMIN'), asyncHandler<AuthRequest>(async (req, res) => {
   const parsed = paySchema.safeParse(req.body)
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0]?.message || 'بيانات غير صالحة' })
@@ -86,10 +86,9 @@ router.post('/:id/mark-paid', requireAuth, requireRole('ADMIN'), async (req: Aut
   })
 
   res.json(updated)
-})
+}))
 
-// Tenant submits payment reference for admin review
-router.post('/:id/submit-receipt', requireAuth, requireRole('TENANT'), async (req: AuthRequest, res) => {
+router.post('/:id/submit-receipt', requireAuth, requireRole('TENANT'), asyncHandler<AuthRequest>(async (req, res) => {
   const parsed = paySchema.safeParse(req.body)
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0]?.message || 'بيانات غير صالحة' })
@@ -124,6 +123,6 @@ router.post('/:id/submit-receipt', requireAuth, requireRole('TENANT'), async (re
   })
 
   res.json(updated)
-})
+}))
 
 export default router

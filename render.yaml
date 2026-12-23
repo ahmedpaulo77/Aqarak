@@ -16,3 +16,5 @@ services:
         generateValue: true
       - key: CORS_ORIGIN
         value: https://ahmedpaulo77.github.io
+      - key: DEMO_MODE
+        value: "true"

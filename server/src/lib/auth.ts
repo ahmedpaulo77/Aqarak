@@ -11,8 +11,20 @@ export interface AuthPayload {
   tenantId?: string | null
 }
 
-const ACCESS_SECRET = process.env.JWT_SECRET || 'aqarak-dev-access-secret-key-2026'
-const REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || 'aqarak-dev-refresh-secret-key-2026'
+function getSecret(name: 'JWT_SECRET' | 'JWT_REFRESH_SECRET'): string {
+  const value = process.env[name]
+  if (value && value.length >= 16) return value
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error(`Missing or weak required environment variable: ${name}`)
+  }
+  console.warn(`⚠️ ${name} is not set — using a development-only secret.`)
+  return name === 'JWT_SECRET'
+    ? 'aqarak-local-dev-access-secret-only'
+    : 'aqarak-local-dev-refresh-secret-only'
+}
+
+const ACCESS_SECRET = getSecret('JWT_SECRET')
+const REFRESH_SECRET = getSecret('JWT_REFRESH_SECRET')
 
 export function signAccessToken(payload: AuthPayload): string {
   return jwt.sign(payload, ACCESS_SECRET, { expiresIn: '2h' })
