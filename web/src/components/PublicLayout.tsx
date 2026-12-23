@@ -106,7 +106,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      <main className="page-enter" style={{ flex: 1 }}>{children}</main>
+      <main className="page-enter pub-main-offset" style={{ flex: 1 }}>{children}</main>
 
       <footer className="pub-footer">
         <div className="container">
