@@ -31,7 +31,7 @@ jobs:
       - run: npm run build
         env:
           VITE_BASE: /Aqarak/
-          VITE_API_URL: ${{ vars.VITE_API_URL || 'http://localhost:4000/api' }}
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://aqarak-api.onrender.com/api' }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web/dist
